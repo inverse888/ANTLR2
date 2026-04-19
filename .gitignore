@@ -1,0 +1,9 @@
+build/
+*.jar
+*.exe
+*.so
+*.dylib
+*.pdb
+*.ilk
+*.obj
+*.o
