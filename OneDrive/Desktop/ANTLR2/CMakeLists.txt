@@ -1,0 +1,85 @@
+cmake_minimum_required(VERSION 3.14 FATAL_ERROR)
+project(antlr4_assignment_lab LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+if(MSVC)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_BINARY_DIR}/Release)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG ${CMAKE_BINARY_DIR}/Debug)
+else()
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+endif()
+
+include(FetchContent)
+set(ANTLR_BUILD_CPP_TESTS OFF CACHE BOOL "" FORCE)
+set(ANTLR_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+set(DISABLE_WARNINGS ON CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+    antlr4-runtime
+    GIT_REPOSITORY https://github.com/antlr/antlr4.git
+    GIT_TAG        4.13.1
+    SOURCE_SUBDIR  runtime/Cpp
+)
+FetchContent_MakeAvailable(antlr4-runtime)
+
+find_package(Java COMPONENTS Runtime REQUIRED)
+if(NOT Java_FOUND)
+    message(FATAL_ERROR "Java JRE/JDK не найден. Требуется для генерации парсера.")
+endif()
+
+set(ANTLR_JAR ${CMAKE_CURRENT_BINARY_DIR}/antlr-4.13.1-complete.jar)
+if(NOT EXISTS "${ANTLR_JAR}")
+    message(STATUS "Downloading ANTLR 4.13.1 JAR...")
+    file(DOWNLOAD 
+        "https://www.antlr.org/download/antlr-4.13.1-complete.jar" 
+        "${ANTLR_JAR}" 
+        SHOW_PROGRESS TLS_VERIFY ON
+    )
+endif()
+
+set(GRAMMAR_FILE ${CMAKE_CURRENT_SOURCE_DIR}/grammar/Assignment.g4)
+set(GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
+file(MAKE_DIRECTORY ${GENERATED_DIR})
+
+set(ANTLR_GENERATED_SOURCES
+    ${GENERATED_DIR}/AssignmentLexer.cpp
+    ${GENERATED_DIR}/AssignmentParser.cpp
+    ${GENERATED_DIR}/AssignmentBaseVisitor.cpp
+    ${GENERATED_DIR}/AssignmentBaseListener.cpp
+    ${GENERATED_DIR}/AssignmentVisitor.cpp
+    ${GENERATED_DIR}/AssignmentListener.cpp
+)
+
+add_custom_command(
+    OUTPUT ${ANTLR_GENERATED_SOURCES}
+    COMMAND ${Java_JAVA_EXECUTABLE} -jar ${ANTLR_JAR}
+        -Dlanguage=Cpp
+        -visitor
+        -listener
+        -o ${GENERATED_DIR}
+        ${GRAMMAR_FILE}
+    DEPENDS ${GRAMMAR_FILE} ${ANTLR_JAR}
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    COMMENT "Generating ANTLR4 C++ parser from Assignment.g4"
+    VERBATIM
+)
+
+add_executable(main 
+    src/main.cpp 
+    ${ANTLR_GENERATED_SOURCES}
+)
+
+target_include_directories(main PRIVATE 
+    ${GENERATED_DIR} 
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${antlr4-runtime_SOURCE_DIR}/runtime/Cpp/runtime/src
+)
+
+target_link_libraries(main PRIVATE antlr4_static)
+
+if(MSVC)
+    target_compile_options(main PRIVATE /wd4251 /wd4275 /wd4100)
+endif()
