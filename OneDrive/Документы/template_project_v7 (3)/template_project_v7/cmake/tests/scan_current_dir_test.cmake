@@ -1,0 +1,71 @@
+cmake_minimum_required(VERSION 3.20)
+
+foreach(_var MODULE_DIR WORK_DIR)
+    if(NOT DEFINED ${_var})
+        message(FATAL_ERROR "${_var} is not set")
+    endif()
+endforeach()
+if(NOT GENERATOR)
+    set(GENERATOR "Unix Makefiles")
+endif()
+
+set(_src "${WORK_DIR}/src")
+set(_bin "${WORK_DIR}/bin")
+file(REMOVE_RECURSE "${WORK_DIR}")
+
+function(write_child FOLDER)
+    set(_text "set_property(GLOBAL APPEND PROPERTY SCAN_VISITED \"${FOLDER}\")\n")
+    if(ARGN)
+        string(APPEND _text "${ARGN}\n")
+    endif()
+    file(WRITE "${_src}/${FOLDER}/CMakeLists.txt" "${_text}")
+endfunction()
+
+file(WRITE "${_src}/CMakeLists.txt" [=[
+cmake_minimum_required(VERSION 3.20)
+project(scan_fixture NONE)
+list(APPEND CMAKE_MODULE_PATH "@MODULE_DIR@")
+include(cmake_extensions)
+scan_current_dir()
+get_property(_visited GLOBAL PROPERTY SCAN_VISITED)
+message(STATUS "VISITED=${_visited}")
+]=])
+file(READ "${_src}/CMakeLists.txt" _root)
+string(REPLACE "@MODULE_DIR@" "${MODULE_DIR}" _root "${_root}")
+file(WRITE "${_src}/CMakeLists.txt" "${_root}")
+
+write_child(alpha)
+write_child(beta "scan_current_dir()")
+write_child(beta/nested)
+write_child(tests)
+file(WRITE "${_src}/docs_only/README.txt" "no CMakeLists.txt here\n")
+file(WRITE "${_src}/file.txt" "not a folder\n")
+
+function(configure_and_get_visited OUT_VAR BUILD_DIR BUILD_TESTING_VALUE)
+    execute_process(
+        COMMAND ${CMAKE_COMMAND} -S "${_src}" -B "${BUILD_DIR}" -G "${GENERATOR}"
+                -DBUILD_TESTING=${BUILD_TESTING_VALUE}
+        OUTPUT_VARIABLE _out ERROR_VARIABLE _err RESULT_VARIABLE _rc)
+    if(NOT _rc EQUAL 0)
+        message(FATAL_ERROR "Configure failed (${_rc}):\n${_out}\n${_err}")
+    endif()
+    string(REGEX MATCH "VISITED=[^\n]*" _line "${_out}")
+    if(NOT _line)
+        message(FATAL_ERROR "No VISITED line in output:\n${_out}")
+    endif()
+    string(REPLACE "VISITED=" "" _line "${_line}")
+    set(${OUT_VAR} "${_line}" PARENT_SCOPE)
+endfunction()
+
+function(expect_equal NAME ACTUAL EXPECTED)
+    if(NOT "${ACTUAL}" STREQUAL "${EXPECTED}")
+        message(FATAL_ERROR "${NAME}\n  expected: ${EXPECTED}\n  actual:   ${ACTUAL}")
+    endif()
+    message(STATUS "PASS: ${NAME}")
+endfunction()
+
+configure_and_get_visited(_visited "${_bin}/on" ON)
+expect_equal("BUILD_TESTING=ON" "${_visited}" "alpha;beta;beta/nested;tests")
+
+configure_and_get_visited(_visited "${_bin}/off" OFF)
+expect_equal("BUILD_TESTING=OFF" "${_visited}" "alpha;beta;beta/nested")

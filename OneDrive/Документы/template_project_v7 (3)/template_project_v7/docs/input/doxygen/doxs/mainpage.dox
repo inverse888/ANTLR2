@@ -1,0 +1,27 @@
+/*!
+\mainpage Главная
+
+Проект на Qt Widgets и CMake, построенный по чистой архитектуре.
+
+\section layers Слои
+
+- \b domain — бизнес-правила (сущность domain::Person), без Qt.
+- \b application — прикладная логика: use case, DTO, порты и контракты, без Qt.
+- \b adapters — перевод между ядром и внешним миром:
+  driven (application::ports::IPersonStoragePort → adapters::storage::IOFileAdapter, JSON)
+  и driving (adapters::controllers::PersonController).
+- \b presentation — окно BaseWindow и координатор BaseCoordinator.
+- \b infrastructure — запуск приложения BaseBootstrap и composition root BaseComposition.
+- \b shared — CMake-библиотеки доступа к Qt: QtLib (Widgets, Core) и QtLibTest (QtLib + Qt::Test для тестов).
+
+Зависимости направлены только внутрь: domain ← application ← adapters / presentation ← infrastructure.
+
+\section crud Use case (CRUD)
+
+| Действие | Контракт | Реализация |
+|----------|----------|------------|
+| Create | application::interfaces::ICreatePersonDataUseCase | application::usecases::CreatePersonDataUseCase |
+| Read   | application::interfaces::IReadPersonDataUseCase   | application::usecases::ReadPersonDataUseCase |
+| Update | application::interfaces::IUpdatePersonDataUseCase | application::usecases::UpdatePersonDataUseCase |
+| Delete | application::interfaces::IDeletePersonDataUseCase | application::usecases::DeletePersonDataUseCase |
+*/

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=@DESKTOP_NAME@
+Comment=ФИО и почта: сохранение, загрузка, изменение и удаление
+Exec=@DESKTOP_EXEC@
+Terminal=false
+Categories=Office;Utility;

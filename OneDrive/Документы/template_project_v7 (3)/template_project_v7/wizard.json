@@ -1,0 +1,280 @@
+{
+    "version": 1,
+    "kind": "project",
+    "supportedProjectTypes": [
+        "CMakeProjectManager.CMakeProject"
+    ],
+    "id": "Z.TemplateProjectV7",
+    "category": "F.RTU",
+    "trDescription": "template_project_v7: Qt Widgets + CMake, чистая архитектура (domain / application / adapters / infrastructure / presentation), подпроекты sender и receiver.",
+    "trDisplayName": "template_project_v7",
+    "trDisplayCategory": "RTU MIREA",
+    "icon": "",
+    "enabled": true,
+    "platformIndependent": true,
+    "featuresRequired": [
+        "QtSupport.Wizards.FeatureQt"
+    ],
+    "options": [
+        {
+            "key": "ProjectFile",
+            "value": "%{ProjectDirectory}/CMakeLists.txt"
+        }
+    ],
+    "pages": [
+        {
+            "trDisplayName": "Расположение",
+            "trShortTitle": "Расположение",
+            "typeId": "Project"
+        },
+        {
+            "trDisplayName": "Детали",
+            "trShortTitle": "Детали",
+            "typeId": "Fields",
+            "data": [
+                {
+                    "name": "GenerateReadme",
+                    "trDisplayName": "Generate readme file",
+                    "type": "CheckBox",
+                    "data": {
+                        "checked": true
+                    }
+                },
+                {
+                    "name": "GenerateSub1",
+                    "trDisplayName": "Generate subproject one",
+                    "type": "CheckBox",
+                    "data": {
+                        "checked": true
+                    }
+                },
+                {
+                    "name": "Sub1Name",
+                    "trDisplayName": "Имя первого подпроекта:",
+                    "type": "LineEdit",
+                    "mandatory": false,
+                    "enabled": "%{JS: value('GenerateSub1')}",
+                    "data": {
+                        "trText": "sender",
+                        "trDisabledText": "",
+                        "trPlaceholder": "например, sender"
+                    }
+                },
+                {
+                    "name": "Sub1Desktop",
+                    "trDisplayName": "Имя ярлыка рабочего стола:",
+                    "type": "LineEdit",
+                    "mandatory": false,
+                    "enabled": "%{JS: value('GenerateSub1')}",
+                    "data": {
+                        "trText": "",
+                        "trDisabledText": "",
+                        "trPlaceholder": "по умолчанию — имя подпроекта"
+                    }
+                },
+                {
+                    "name": "GenerateSub2",
+                    "trDisplayName": "Generate subproject two",
+                    "type": "CheckBox",
+                    "data": {
+                        "checked": true
+                    }
+                },
+                {
+                    "name": "Sub2Name",
+                    "trDisplayName": "Имя второго подпроекта:",
+                    "type": "LineEdit",
+                    "mandatory": false,
+                    "enabled": "%{JS: value('GenerateSub2')}",
+                    "data": {
+                        "trText": "receiver",
+                        "trDisabledText": "",
+                        "trPlaceholder": "например, receiver"
+                    }
+                },
+                {
+                    "name": "Sub2Desktop",
+                    "trDisplayName": "Имя ярлыка рабочего стола:",
+                    "type": "LineEdit",
+                    "mandatory": false,
+                    "enabled": "%{JS: value('GenerateSub2')}",
+                    "data": {
+                        "trText": "",
+                        "trDisabledText": "",
+                        "trPlaceholder": "по умолчанию — имя подпроекта"
+                    }
+                }
+            ]
+        },
+        {
+            "trDisplayName": "Комплекты",
+            "trShortTitle": "Комплекты",
+            "typeId": "Kits",
+            "data": {
+                "projectFilePath": "%{ProjectFile}"
+            }
+        },
+        {
+            "trDisplayName": "Итог",
+            "trShortTitle": "Итог",
+            "typeId": "Summary"
+        }
+    ],
+    "generators": [
+        {
+            "typeId": "File",
+            "data": [
+                {
+                    "source": "CMakeLists.txt",
+                    "target": "%{ProjectDirectory}/CMakeLists.txt",
+                    "openAsProject": true
+                },
+                {
+                    "source": "README.md",
+                    "target": "%{ProjectDirectory}/README.md",
+                    "condition": "%{JS: value('GenerateReadme')}",
+                    "openInEditor": true
+                },
+                {"source": "cmake/CMakeLists.txt"},
+                {"source": "cmake/modules/cmake_extensions.cmake", "isBinary": true},
+                {"source": "cmake/modules/clean_architecture.cmake", "isBinary": true},
+                {"source": "cmake/modules/ca_add_library.cmake", "isBinary": true},
+                {"source": "cmake/modules/ca_add_interface.cmake", "isBinary": true},
+                {"source": "cmake/modules/ca_add_executable.cmake", "isBinary": true},
+                {"source": "cmake/modules/ca_add_test.cmake", "isBinary": true},
+                {"source": "cmake/modules/ca_common.cmake", "isBinary": true},
+                {"source": "cmake/modules/project_settings.cmake", "isBinary": true},
+                {"source": "cmake/modules/project_finalize.cmake", "isBinary": true},
+                {"source": "cmake/modules/documentation.cmake"},
+                {"source": "cmake/modules/packaging.cmake", "isBinary": true},
+                {"source": "cmake/tests/CMakeLists.txt"},
+                {"source": "cmake/tests/scan_current_dir_test.cmake", "isBinary": true},
+                {"source": "cpack/DEB/application.desktop.in"},
+                {"source": "cpack/DEB/scripts/postinst"},
+                {"source": "cpack/DEB/scripts/postrm"},
+                {"source": "cpack/IFW/scripts/installscript.qs.in"},
+                {"source": "docs/input/doxygen/Doxyfile.in", "isBinary": true},
+                {"source": "docs/input/doxygen/doxs/mainpage.dox", "isBinary": true},
+                {"source": "docs/input/doxygen/style/custom.css"},
+                {"source": "docs/input/sphinx/conf.py.in"},
+                {"source": "docs/input/sphinx/subproject_index.rst.in"},
+                {"source": "docs/input/sphinx/rsts/index.rst"},
+                {"source": "docs/input/sphinx/rsts/private/architecture.rst"},
+                {"source": "docs/input/sphinx/rsts/public/api.rst"},
+                {"source": "docs/input/sphinx/rsts/public/cmake.rst"},
+                {"source": "docs/input/sphinx/rsts/public/usage.rst"},
+                {"source": "docs/input/sphinx/style/custom.css"},
+                {"source": "subs/CMakeLists.txt"},
+                {"source": "subs/common/CMakeLists.txt"},
+                {"source": "subs/common/apps/CMakeLists.txt"},
+                {"source": "subs/common/apps/base_app/CMakeLists.txt"},
+                {"source": "subs/common/components/CMakeLists.txt"},
+                {"source": "subs/common/components/adapters/CMakeLists.txt"},
+                {"source": "subs/common/components/adapters/driven/CMakeLists.txt"},
+                {"source": "subs/common/components/adapters/driven/communication/CMakeLists.txt"},
+                {"source": "subs/common/components/adapters/driven/processing/CMakeLists.txt"},
+                {"source": "subs/common/components/adapters/driven/storage/CMakeLists.txt"},
+                {"source": "subs/common/components/adapters/driven/storage/io_file_adapter.cpp", "isBinary": true},
+                {"source": "subs/common/components/adapters/driven/storage/io_file_adapter.h", "isBinary": true},
+                {"source": "subs/common/components/adapters/driven/storage/tests/CMakeLists.txt"},
+                {"source": "subs/common/components/adapters/driven/storage/tests/tst_io_file_adapter.cpp", "isBinary": true},
+                {"source": "subs/common/components/adapters/driven/view/CMakeLists.txt"},
+                {"source": "subs/common/components/adapters/driving/CMakeLists.txt"},
+                {"source": "subs/common/components/adapters/driving/controllers/CMakeLists.txt"},
+                {"source": "subs/common/components/adapters/driving/controllers/person_controller.cpp"},
+                {"source": "subs/common/components/adapters/driving/controllers/person_controller.h", "isBinary": true},
+                {"source": "subs/common/components/application/CMakeLists.txt"},
+                {"source": "subs/common/components/application/configurators/CMakeLists.txt"},
+                {"source": "subs/common/components/application/controllers/CMakeLists.txt"},
+                {"source": "subs/common/components/application/controllers/table_controller/CMakeLists.txt"},
+                {"source": "subs/common/components/application/dto/CMakeLists.txt"},
+                {"source": "subs/common/components/application/dto/create_person_dto.h", "isBinary": true},
+                {"source": "subs/common/components/application/facades/CMakeLists.txt"},
+                {"source": "subs/common/components/application/factories/CMakeLists.txt"},
+                {"source": "subs/common/components/application/interfaces/CMakeLists.txt"},
+                {"source": "subs/common/components/application/interfaces/i_create_person_data_use_case.h", "isBinary": true},
+                {"source": "subs/common/components/application/interfaces/i_delete_person_data_use_case.h", "isBinary": true},
+                {"source": "subs/common/components/application/interfaces/i_read_person_data_use_case.h", "isBinary": true},
+                {"source": "subs/common/components/application/interfaces/i_update_person_data_use_case.h", "isBinary": true},
+                {"source": "subs/common/components/application/managers/CMakeLists.txt"},
+                {"source": "subs/common/components/application/ports/CMakeLists.txt"},
+                {"source": "subs/common/components/application/ports/i_person_storage_port.h", "isBinary": true},
+                {"source": "subs/common/components/application/presentation/CMakeLists.txt"},
+                {"source": "subs/common/components/application/usecases/CMakeLists.txt"},
+                {"source": "subs/common/components/application/usecases/create_person_data_use_case.cpp"},
+                {"source": "subs/common/components/application/usecases/create_person_data_use_case.h", "isBinary": true},
+                {"source": "subs/common/components/application/usecases/delete_person_data_use_case.cpp"},
+                {"source": "subs/common/components/application/usecases/delete_person_data_use_case.h", "isBinary": true},
+                {"source": "subs/common/components/application/usecases/person_input.cpp", "isBinary": true},
+                {"source": "subs/common/components/application/usecases/person_input.h", "isBinary": true},
+                {"source": "subs/common/components/application/usecases/read_person_data_use_case.cpp"},
+                {"source": "subs/common/components/application/usecases/read_person_data_use_case.h", "isBinary": true},
+                {"source": "subs/common/components/application/usecases/update_person_data_use_case.cpp"},
+                {"source": "subs/common/components/application/usecases/update_person_data_use_case.h", "isBinary": true},
+                {"source": "subs/common/components/application/usecases/tests/CMakeLists.txt"},
+                {"source": "subs/common/components/application/usecases/tests/tst_use_cases.cpp"},
+                {"source": "subs/common/components/domain/CMakeLists.txt"},
+                {"source": "subs/common/components/domain/person.cpp"},
+                {"source": "subs/common/components/domain/person.h", "isBinary": true},
+                {"source": "subs/common/components/infrastructure/CMakeLists.txt"},
+                {"source": "subs/common/components/infrastructure/bootstrap/CMakeLists.txt"},
+                {"source": "subs/common/components/infrastructure/bootstrap/basebootstrap/CMakeLists.txt"},
+                {"source": "subs/common/components/infrastructure/bootstrap/basebootstrap/app/main.cpp"},
+                {"source": "subs/common/components/infrastructure/bootstrap/basebootstrap/lib/CMakeLists.txt"},
+                {"source": "subs/common/components/infrastructure/bootstrap/basebootstrap/lib/base_bootstrap.cpp"},
+                {"source": "subs/common/components/infrastructure/bootstrap/basebootstrap/lib/base_bootstrap.h", "isBinary": true},
+                {"source": "subs/common/components/infrastructure/bootstrap/basebootstrap/tests/CMakeLists.txt"},
+                {"source": "subs/common/components/infrastructure/bootstrap/basebootstrap/tests/tst_base_bootstrap.cpp"},
+                {"source": "subs/common/components/infrastructure/composition/CMakeLists.txt"},
+                {"source": "subs/common/components/infrastructure/composition/basecomposition/CMakeLists.txt"},
+                {"source": "subs/common/components/infrastructure/composition/basecomposition/app/CMakeLists.txt"},
+                {"source": "subs/common/components/infrastructure/composition/basecomposition/lib/base_composition.cpp"},
+                {"source": "subs/common/components/infrastructure/composition/basecomposition/lib/base_composition.h", "isBinary": true},
+                {"source": "subs/common/components/infrastructure/composition/basecomposition/lib/CMakeLists.txt"},
+                {"source": "subs/common/components/infrastructure/composition/basecomposition/lib/res/CMakeLists.txt"},
+                {"source": "subs/common/components/infrastructure/composition/basecomposition/tests/CMakeLists.txt"},
+                {"source": "subs/common/components/infrastructure/composition/basecomposition/tests/tst_base_composition.cpp"},
+                {"source": "subs/common/components/infrastructure/frameworks/CMakeLists.txt"},
+                {"source": "subs/common/components/shared/CMakeLists.txt"},
+                {"source": "subs/common/components/shared/qtlib/CMakeLists.txt"},
+                {"source": "subs/common/components/shared/qtlibtest/CMakeLists.txt"},
+                {"source": "subs/common/components/shared/qtlibtest/tests/CMakeLists.txt"},
+                {"source": "subs/common/components/shared/qtlibtest/tests/tst_qt_lib_test.cpp"},
+                {"source": "subs/common/components/presentation/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/coordinators/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/coordinators/base_coordinator/base_coordinator.cpp"},
+                {"source": "subs/common/components/presentation/coordinators/base_coordinator/base_coordinator.h", "isBinary": true},
+                {"source": "subs/common/components/presentation/coordinators/base_coordinator/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/shared/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/shared/themes.cpp"},
+                {"source": "subs/common/components/presentation/shared/themes.h", "isBinary": true},
+                {"source": "subs/common/components/presentation/shared/themes.qrc"},
+                {"source": "subs/common/components/presentation/shared/qss/base.qss"},
+                {"source": "subs/common/components/presentation/shared/tests/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/shared/tests/tst_themes.cpp"},
+                {"source": "subs/common/components/presentation/ui/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/ui/cli/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/ui/gui/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/ui/gui/dialogs/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/ui/gui/frames/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/ui/gui/windows/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/ui/gui/windows/basewindow/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/ui/gui/windows/basewindow/app/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/ui/gui/windows/basewindow/app/main.cpp"},
+                {"source": "subs/common/components/presentation/ui/gui/windows/basewindow/lib/base_window.cpp"},
+                {"source": "subs/common/components/presentation/ui/gui/windows/basewindow/lib/base_window.h", "isBinary": true},
+                {"source": "subs/common/components/presentation/ui/gui/windows/basewindow/lib/base_window.ui"},
+                {"source": "subs/common/components/presentation/ui/gui/windows/basewindow/lib/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/ui/gui/windows/basewindow/tests/CMakeLists.txt"},
+                {"source": "subs/common/components/presentation/ui/gui/windows/basewindow/tests/tst_base_window.cpp"},
+                {"source": "subs/common/components/presentation/ui/web/CMakeLists.txt"},
+                {"source": "subs/sub_template_project/CMakeLists.txt", "target": "subs/%{Sub1Name}/CMakeLists.txt", "condition": "%{JS: value('GenerateSub1')}"},
+                {"source": "subs/sub_template_project/subproject_config.h.in", "target": "subs/%{Sub1Name}/subproject_config.h.in", "condition": "%{JS: value('GenerateSub1')}"},
+                {"source": "subs/sub_template_project/display_name.txt.in", "target": "subs/%{Sub1Name}/display_name.txt", "condition": "%{JS: value('GenerateSub1')}", "options": [{"key": "SubprojectDisplayName", "value": "%{JS: value('Sub1Desktop') ? value('Sub1Desktop') : value('Sub1Name')}"}]},
+                {"source": "subs/sub_template_project/CMakeLists.txt", "target": "subs/%{Sub2Name}/CMakeLists.txt", "condition": "%{JS: value('GenerateSub2')}"},
+                {"source": "subs/sub_template_project/subproject_config.h.in", "target": "subs/%{Sub2Name}/subproject_config.h.in", "condition": "%{JS: value('GenerateSub2')}"},
+                {"source": "subs/sub_template_project/display_name.txt.in", "target": "subs/%{Sub2Name}/display_name.txt", "condition": "%{JS: value('GenerateSub2')}", "options": [{"key": "SubprojectDisplayName", "value": "%{JS: value('Sub2Desktop') ? value('Sub2Desktop') : value('Sub2Name')}"}]}
+            ]
+        }
+    ]
+}

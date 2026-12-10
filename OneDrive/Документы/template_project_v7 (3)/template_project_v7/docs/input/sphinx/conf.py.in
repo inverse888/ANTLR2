@@ -1,0 +1,25 @@
+project = "@DOCS_TITLE@"
+version = "@PROJECT_VERSION@"
+release = "@PROJECT_VERSION@"
+author = "RTU MIREA"
+language = "ru"
+
+exclude_patterns = [@SPHINX_EXCLUDE_PATTERNS@]
+
+extensions = [
+    "breathe",
+    "sphinxcontrib.moderncmakedomain",
+]
+
+breathe_projects = {"@PROJECT_NAME@": "@DOXYGEN_XML_DIR@"}
+breathe_default_project = "@DOCS_TITLE@"
+breathe_default_members = ("members",)
+
+try:
+    import sphinx_rtd_theme
+    html_theme = "sphinx_rtd_theme"
+except ImportError:
+    html_theme = "alabaster"
+
+html_static_path = ["@SPHINX_STYLE_DIR@"]
+html_css_files = ["custom.css"]

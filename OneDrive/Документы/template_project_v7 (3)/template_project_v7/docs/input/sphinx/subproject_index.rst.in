@@ -1,0 +1,19 @@
+@DOCS_HEADING@
+@DOCS_HEADING_LINE@
+
+Подпроект ``@DOCS_SUBPROJECT_NAME@`` проекта @PROJECT_NAME@ вместе с общими
+компонентами из ``subs/common``. Документация всего проекта собирается целью
+``docs``, документация этого подпроекта — целью ``docs_@DOCS_SUBPROJECT_NAME@``.
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Для пользователя
+
+   public/usage
+   public/api
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Для разработчика
+
+   private/architecture
